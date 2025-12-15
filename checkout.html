@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout - AAL Tumbler Store</title>
+
+<style>
+:root{
+  --orange:#ee4d2d;
+  --orange2:#ff6a3d;
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --shadow:0 12px 30px rgba(0,0,0,.08);
+  --radius:18px;
+}
+
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:linear-gradient(90deg, var(--orange2), var(--orange));
+  color:#fff;
+  padding:12px 20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 10px 30px rgba(238,77,45,.18);
+}
+header a{
+  color:#fff;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:20px;
+}
+header b{ font-size:16px; }
+
+.container{
+  max-width:900px;
+  margin:16px auto 40px;
+  background:#fff;
+  padding:18px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:1px solid rgba(229,231,235,.9);
+}
+
+h2{ margin:0 0 14px; }
+h3{ margin:18px 0 10px; }
+
+.grid{
+  display:grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap:16px;
+}
+@media (max-width:880px){
+  .grid{ grid-template-columns:1fr; }
+}
+
+.section{
+  background:#fff;
+  border:1px solid rgba(229,231,235,.9);
+  border-radius:16px;
+  padding:14px;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin:10px 0 6px;
+}
+input,textarea{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid #ccc;
+  border-radius:12px;
+  outline:none;
+}
+textarea{ min-height:90px; resize:vertical; }
+input:focus, textarea:focus{
+  border-color:rgba(238,77,45,.55);
+  box-shadow:0 0 0 4px rgba(238,77,45,.12);
+}
+
+.order-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+}
+.order-item:last-child{ border-bottom:none; }
+
+.order-item img{
+  width:84px;
+  height:84px;
+  object-fit:cover;
+  border-radius:14px;
+  border:1px solid rgba(229,231,235,.9);
+  background:#f3f4f6;
+}
+
+.order-info{ flex:1; }
+.order-info h4{ margin:0 0 6px; font-size:15px; }
+.order-info .price{ color:var(--orange); font-weight:bold; margin-bottom:4px; }
+.order-info .qty{ color:#555; font-size:14px; }
+
+.totalBox{
+  margin-top:12px;
+  padding:12px 14px;
+  border-radius:14px;
+  background:#fff7ed;
+  border:1px solid #fed7aa;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-weight:bold;
+}
+.totalBox span:last-child{ color:var(--orange); }
+
+/* Metode pembayaran (tanpa gambar) */
+.payment-methods{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+  gap:10px;
+  margin-top:10px;
+}
+.payment-card{
+  padding:12px;
+  border:1px solid #ccc;
+  border-radius:14px;
+  cursor:pointer;
+  transition:.15s;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  user-select:none;
+}
+.payment-card:hover{
+  box-shadow:0 10px 22px rgba(0,0,0,.10);
+  border-color:var(--orange);
+}
+.payment-card input{ display:none; }
+.payment-card.selected{
+  border-color:var(--orange);
+  box-shadow:0 12px 24px rgba(238,77,45,.20);
+}
+.payIcon{
+  width:36px;height:36px;
+  border-radius:12px;
+  background:#f3f4f6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  border:1px solid rgba(229,231,235,.9);
+}
+.payText b{ display:block; }
+.payText small{ color:var(--muted); }
+
+.button-row{ margin-top:14px; }
+button{
+  width:100%;
+  padding:12px 18px;
+  background:linear-gradient(90deg, var(--orange2), var(--orange));
+  color:#fff;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:15px;
+  transition:.15s;
+  box-shadow:0 12px 22px rgba(238,77,45,.22);
+}
+button:hover{ filter:brightness(1.03); transform:translateY(-1px); }
+button:active{ transform:translateY(0); }
+
+/* Toast */
+#toast{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  max-width:min(360px, 92vw);
+  background:#111827;
+  color:#fff;
+  padding:12px 14px;
+  border-radius:14px;
+  box-shadow:0 18px 44px rgba(0,0,0,.22);
+  display:none;
+  z-index:1000;
+  border:1px solid rgba(255,255,255,.08);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html">⬅️</a>
+  <b>Checkout</b>
+</header>
+
+<div class="container">
+  <h2>Checkout - AAL Tumbler Store</h2>
+
+  <div class="grid">
+    <!-- LEFT: ORDER -->
+    <div class="section">
+      <h3>Ringkasan Pesanan</h3>
+      <div id="orderList"></div>
+
+      <div class="totalBox">
+        <span>Total</span>
+        <span id="totalAmount">Rp 0</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: FORM + PAYMENT -->
+    <div class="section">
+      <h3>Data Pengiriman</h3>
+
+      <label>Nama Penerima</label>
+      <input type="text" id="recipientName" placeholder="Nama lengkap">
+
+      <label>Nomor Telepon</label>
+      <input type="text" id="phone" placeholder="08123456789">
+
+      <label>Alamat Lengkap</label>
+      <textarea id="address" placeholder="Jalan, nomor rumah, RT/RW"></textarea>
+
+      <label>Provinsi</label>
+      <input type="text" id="province" placeholder="Provinsi">
+
+      <label>Kota/Kabupaten</label>
+      <input type="text" id="city" placeholder="Kota/Kabupaten">
+
+      <label>Kecamatan</label>
+      <input type="text" id="district" placeholder="Kecamatan">
+
+      <label>Kode Pos</label>
+      <input type="text" id="postal" placeholder="Kode Pos">
+
+      <h3>Metode Pembayaran</h3>
+      <div class="payment-methods" id="paymentMethods">
+        <label class="payment-card selected">
+          <input type="radio" name="payment" value="COD - Cek Dulu" checked>
+          <div class="payIcon">📦</div>
+          <div class="payText">
+            <b>COD - Cek Dulu</b>
+            <small>Bayar saat barang datang</small>
+          </div>
+        </label>
+
+        <label class="payment-card">
+          <input type="radio" name="payment" value="Transfer Bank">
+          <div class="payIcon">🏦</div>
+          <div class="payText">
+            <b>Transfer Bank</b>
+            <small>Rekening virtual/manual</small>
+          </div>
+        </label>
+
+        <label class="payment-card">
+          <input type="radio" name="payment" value="Saldo ShopeePay">
+          <div class="payIcon">💳</div>
+          <div class="payText">
+            <b>ShopeePay</b>
+            <small>Saldo e-wallet</small>
+          </div>
+        </label>
+
+        <label class="payment-card">
+          <input type="radio" name="payment" value="COD">
+          <div class="payIcon">💵</div>
+          <div class="payText">
+            <b>COD</b>
+            <small>Bayar tunai</small>
+          </div>
+        </label>
+
+        <label class="payment-card">
+          <input type="radio" name="payment" value="SPayLater">
+          <div class="payIcon">🕒</div>
+          <div class="payText">
+            <b>SPayLater</b>
+            <small>Bayar nanti</small>
+          </div>
+        </label>
+
+        <label class="payment-card">
+          <input type="radio" name="payment" value="Kartu Kredit/Debit">
+          <div class="payIcon">💳</div>
+          <div class="payText">
+            <b>Kartu Kredit/Debit</b>
+            <small>Visa/Mastercard</small>
+          </div>
+        </label>
+      </div>
+
+      <div class="button-row">
+        <button type="button" onclick="confirmPayment()">Bayar Sekarang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== Helpers ===== */
+function formatRp(n){ return "Rp " + Number(n||0).toLocaleString('id-ID'); }
+
+const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">
+  <rect width="100%" height="100%" fill="#f3f4f6"/>
+  <rect x="40" y="40" width="620" height="420" rx="28" fill="#ffffff" stroke="#e5e7eb" stroke-width="6"/>
+  <text x="350" y="270" text-anchor="middle" font-family="Arial" font-size="34" fill="#9ca3af">NO IMAGE</text>
+</svg>
+`);
+function imgFallback(img){ img.onerror=null; img.src = FALLBACK_IMG; }
+
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.style.display='block';
+  t.textContent=msg;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.display='none'},2500);
+}
+
+/* ===== Ambil cart dari sessionStorage ===== */
+let cart = JSON.parse(sessionStorage.getItem('checkoutNow')) || [];
+sessionStorage.removeItem('checkoutNow');
+
+/* Kalau user masuk checkout tanpa data, fallback ambil dari localStorage cart */
+if(!cart || cart.length===0){
+  const fromCart = JSON.parse(localStorage.getItem('cart')||'[]');
+  if(fromCart.length>0) cart = fromCart;
+}
+
+const orderList = document.getElementById('orderList');
+const totalAmountEl = document.getElementById('totalAmount');
+
+let total = 0;
+
+if(!cart || cart.length===0){
+  orderList.innerHTML = "<p style='color:#6b7280;margin:10px 0'>Keranjang kosong. Silakan pilih produk dulu.</p>";
+  totalAmountEl.innerText = formatRp(0);
+} else {
+  cart.forEach(item=>{
+    const price = Number(item.price)||0;
+    const qty = Number(item.qty)||1;
+
+    // ✅ FIX: pastikan path gambar tanpa folder (GitHub Pages aman)
+    // kalau item.img masih "img/produk1.jpg" -> jadi "produk1.jpg"
+    let img = (item.img || "").trim();
+    img = img.replace(/^\.?\//, "");      // hapus ./ atau /
+    img = img.replace(/^img\//i, "");     // hapus prefix img/
+
+    const subtotal = price * qty;
+    total += subtotal;
+
+    orderList.innerHTML += `
+      <div class="order-item">
+        <img src="${img}" alt="${item.name}" onerror="imgFallback(this)">
+        <div class="order-info">
+          <h4>${item.name || "Produk"}</h4>
+          <div class="price">${formatRp(price)}</div>
+          <div class="qty">Qty: ${qty}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  totalAmountEl.innerText = formatRp(total);
+}
+
+/* ===== Payment card selection ===== */
+const cards = document.querySelectorAll('.payment-card');
+cards.forEach(card=>{
+  card.addEventListener('click', ()=>{
+    cards.forEach(c=>c.classList.remove('selected'));
+    card.classList.add('selected');
+    card.querySelector('input').checked = true;
+  });
+});
+
+/* ===== Konfirmasi Pembayaran ===== */
+function confirmPayment(){
+  if(!cart || cart.length===0){
+    toast("Keranjang kosong. Kembali ke halaman produk.");
+    return;
+  }
+
+  const name = document.getElementById('recipientName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  const province = document.getElementById('province').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const district = document.getElementById('district').value.trim();
+  const postal = document.getElementById('postal').value.trim();
+
+  if(!name || !phone || !address || !province || !city || !district || !postal){
+    alert('Mohon lengkapi semua data pengiriman!');
+    return;
+  }
+
+  const payment = document.querySelector('input[name="payment"]:checked')?.value || "COD - Cek Dulu";
+
+  let orders = JSON.parse(localStorage.getItem('orders')) || [];
+  const newOrder = {
+    id: Date.now(),
+    items: cart,
+    total: total,
+    status:'Dikemas',
+    recipient:{name,phone,address,province,city,district,postal},
+    payment: payment,
+    date: new Date().toLocaleDateString('id-ID')
+  };
+  orders.push(newOrder);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  localStorage.removeItem('cart');
+
+  // Badge Saya
+  let badge = parseInt(localStorage.getItem('newOrderBadge')||'0');
+  localStorage.setItem('newOrderBadge', badge+1);
+
+  alert(`Terima kasih ${name}! Pesanan berhasil.\nMetode pembayaran: ${payment}\nTotal: ${formatRp(total)}`);
+  window.location='index.html';
+}
+</script>
+</body>
+</html>
